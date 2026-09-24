@@ -1,0 +1,134 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  kita-email: SES sending setup for one product. Domain identity with Easy DKIM
+  and a custom MAIL FROM domain, a configuration set, and an SNS topic that
+  receives bounces and complaints. Optionally subscribes an HTTPS endpoint or a
+  Lambda to the topic. One stack per product.
+
+Parameters:
+  ProductSlug:
+    Type: String
+    AllowedPattern: "^[a-z0-9-]{2,40}$"
+    Description: Short lowercase name, e.g. acme. Used in resource names.
+  SendingDomain:
+    Type: String
+    Description: The domain you send from, e.g. acme.example.
+  CreateDomainIdentity:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: Set "false" if the domain is already verified in SES in this region.
+  MailFromSubdomain:
+    Type: String
+    Default: mail
+    Description: Custom MAIL FROM is <this>.<SendingDomain>. Aligns SPF for DMARC.
+  FeedbackEndpointUrl:
+    Type: String
+    Default: ""
+    Description: Optional HTTPS URL of the /webhooks/ses endpoint. Empty = none.
+  FeedbackLambdaArn:
+    Type: String
+    Default: ""
+    Description: Optional ARN of the feedback Lambda. Empty = none.
+
+Conditions:
+  CreateIdentity: !Equals [!Ref CreateDomainIdentity, "true"]
+  HasEndpoint: !Not [!Equals [!Ref FeedbackEndpointUrl, ""]]
+  HasLambda: !Not [!Equals [!Ref FeedbackLambdaArn, ""]]
+
+Resources:
+  FeedbackTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${ProductSlug}-ses-feedback"
+
+  FeedbackTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref FeedbackTopic]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowSesPublishFromThisAccount
+            Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref FeedbackTopic
+            Condition:
+              StringEquals: { "AWS:SourceAccount": !Ref "AWS::AccountId" }
+
+  ConfigurationSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: !Sub "${ProductSlug}-transactional"
+      ReputationOptions: { ReputationMetricsEnabled: true }
+      SendingOptions: { SendingEnabled: true }
+      SuppressionOptions: { SuppressedReasons: [BOUNCE, COMPLAINT] }
+
+  FeedbackEventDestination:
+    Type: AWS::SES::ConfigurationSetEventDestination
+    DependsOn: FeedbackTopicPolicy
+    Properties:
+      ConfigurationSetName: !Ref ConfigurationSet
+      EventDestination:
+        Name: bounces-and-complaints
+        Enabled: true
+        MatchingEventTypes: [bounce, complaint]
+        SnsDestination: { TopicARN: !Ref FeedbackTopic }
+
+  DomainIdentity:
+    Type: AWS::SES::EmailIdentity
+    Condition: CreateIdentity
+    Properties:
+      EmailIdentity: !Ref SendingDomain
+      DkimSigningAttributes: { NextSigningKeyLength: RSA_2048_BIT }
+      MailFromAttributes:
+        MailFromDomain: !Sub "${MailFromSubdomain}.${SendingDomain}"
+        BehaviorOnMxFailure: USE_DEFAULT_VALUE
+      ConfigurationSetAttributes:
+        ConfigurationSetName: !Ref ConfigurationSet
+
+  HttpsSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasEndpoint
+    Properties:
+      TopicArn: !Ref FeedbackTopic
+      Protocol: https
+      Endpoint: !Ref FeedbackEndpointUrl
+
+  LambdaSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasLambda
+    Properties:
+      TopicArn: !Ref FeedbackTopic
+      Protocol: lambda
+      Endpoint: !Ref FeedbackLambdaArn
+
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Condition: HasLambda
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref FeedbackLambdaArn
+      Principal: sns.amazonaws.com
+      SourceArn: !Ref FeedbackTopic
+
+Outputs:
+  FeedbackTopicArn:
+    Description: Put this in KITA_EMAIL_SNS_TOPIC_ARNS.
+    Value: !Ref FeedbackTopic
+  ConfigurationSetName:
+    Description: Put this in KITA_EMAIL_SES_CONFIGURATION_SET.
+    Value: !Ref ConfigurationSet
+  DkimRecord1:
+    Condition: CreateIdentity
+    Description: CNAME name -> value
+    Value: !Sub "${DomainIdentity.DkimDNSTokenName1} CNAME ${DomainIdentity.DkimDNSTokenValue1}"
+  DkimRecord2:
+    Condition: CreateIdentity
+    Description: CNAME name -> value
+    Value: !Sub "${DomainIdentity.DkimDNSTokenName2} CNAME ${DomainIdentity.DkimDNSTokenValue2}"
+  DkimRecord3:
+    Condition: CreateIdentity
+    Description: CNAME name -> value
+    Value: !Sub "${DomainIdentity.DkimDNSTokenName3} CNAME ${DomainIdentity.DkimDNSTokenValue3}"

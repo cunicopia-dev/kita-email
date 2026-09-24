@@ -1,0 +1,20 @@
+# DNS records for sending from {{SENDING_DOMAIN}} through Amazon SES ({{AWS_REGION}}).
+# Replace every {{PLACEHOLDER}}. TTL 3600 is fine for all of them.
+# The three DKIM names and values come from SES (console, or the stack outputs
+# DkimRecord1..3 in infra/ses-feedback.template.yaml).
+
+# 1. Easy DKIM: three CNAME records. Proves SES may sign for the domain.
+{{DKIM_TOKEN_1}}._domainkey.{{SENDING_DOMAIN}}.   CNAME  {{DKIM_TOKEN_1}}.dkim.amazonses.com.
+{{DKIM_TOKEN_2}}._domainkey.{{SENDING_DOMAIN}}.   CNAME  {{DKIM_TOKEN_2}}.dkim.amazonses.com.
+{{DKIM_TOKEN_3}}._domainkey.{{SENDING_DOMAIN}}.   CNAME  {{DKIM_TOKEN_3}}.dkim.amazonses.com.
+
+# 2. Custom MAIL FROM domain: bounces return here, and SPF is checked here.
+mail.{{SENDING_DOMAIN}}.   MX   10 feedback-smtp.{{AWS_REGION}}.amazonses.com.
+mail.{{SENDING_DOMAIN}}.   TXT  "v=spf1 include:amazonses.com ~all"
+
+# 3. DMARC: start at p=none and read the reports. Tighten later (see docs/SES_SETUP.md).
+_dmarc.{{SENDING_DOMAIN}}.  TXT  "v=DMARC1; p=none; rua=mailto:{{DMARC_REPORT_ADDRESS}}"
+
+# No apex SPF change is needed for SES. SPF is checked on the MAIL FROM
+# domain above. If the apex already has an SPF record for other senders,
+# leave it alone. Never publish two SPF records on one name.
