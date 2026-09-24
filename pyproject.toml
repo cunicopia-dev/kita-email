@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kita-email"
+version = "0.1.0"
+description = "Transactional email for micro-SaaS: idempotent send, SES, bounce/complaint suppression, dev never sends."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["jinja2>=3.1"]
+
+[project.optional-dependencies]
+ses = ["boto3>=1.28"]
+postgres = ["psycopg[binary]>=3.1"]
+sns = ["cryptography>=41"]
+all = ["boto3>=1.28", "psycopg[binary]>=3.1", "cryptography>=41"]
+dev = ["pytest>=8", "fastapi>=0.110", "httpx>=0.27", "cryptography>=41", "psycopg[binary]>=3.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kita_email = ["templates/*", "templates/*/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,5 @@
+# Core: rendering only needs jinja2. The rest is per path.
+jinja2>=3.1
+boto3>=1.28              # prod send path (SES). Lazily imported.
+psycopg[binary]>=3.1     # Postgres sent-log + suppression list. Lazily imported.
+cryptography>=41         # SNS signature checks on the HTTP feedback endpoint.
