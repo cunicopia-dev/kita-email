@@ -83,6 +83,9 @@ class EmailConfig:
                              "is what makes sends idempotent")
         if "@" not in self.from_address:
             raise ValueError("KITA_EMAIL_FROM must contain an address")
+        if self.is_prod and self.from_address.rstrip(">").endswith("@example.com"):
+            raise ValueError("KITA_EMAIL_FROM is still the example address; "
+                             "set the product's verified From address")
         if not self.db_schema.isidentifier():
             raise ValueError(f"KITA_DB_SCHEMA is not a bare identifier: "
                              f"{self.db_schema!r}")

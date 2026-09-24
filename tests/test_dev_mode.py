@@ -77,8 +77,25 @@ def test_from_env_in_dev_needs_no_database_or_aws(monkeypatch, tmp_path):
 
 def test_from_env_in_prod_requires_a_database(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "prod")
+    monkeypatch.setenv("KITA_EMAIL_FROM", "Acme <noreply@acme.example>")
     with pytest.raises(ValueError, match="DATABASE_URL"):
         Mailer.from_env()
+
+
+def test_prod_refuses_the_example_from_address(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "prod")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@localhost/db")
+    with pytest.raises(ValueError, match="example address"):
+        Mailer.from_env()
+
+
+def test_env_example_is_shell_sourceable(tmp_path):
+    import subprocess
+    from pathlib import Path
+    env_file = Path(__file__).resolve().parent.parent / ".env.example"
+    out = subprocess.run(["bash", "-c", f"set -a; . {env_file}; printf %s \"$KITA_EMAIL_FROM\""],
+                         capture_output=True, text=True, check=True, cwd=tmp_path)
+    assert out.stdout == "Acme <noreply@acme.example>"
 
 
 def test_cli_send_in_dev_prints_result(monkeypatch, tmp_path, capsys):
