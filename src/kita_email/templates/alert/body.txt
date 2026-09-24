@@ -1,0 +1,6 @@
+{% extends "_layout.txt" %}
+{% block content %}{{ title }}
+
+{{ message }}{% if action_url is defined %}
+
+{{ action_label if action_label is defined else "Open " ~ brand.name }}: {{ action_url }}{% endif %}{% endblock %}

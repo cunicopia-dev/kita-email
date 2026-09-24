@@ -1,0 +1,10 @@
+{{ brand.name }}
+{{ "=" * (brand.name|length) }}
+
+{% block content %}{% endblock %}
+
+--
+{% block footer %}You received this email because of activity on your {{ brand.name }} account.{% endblock %}
+{% if brand.support_email %}Questions? Write to {{ brand.support_email }}.
+{% endif %}{% if brand.postal_address %}{{ brand.postal_address }}
+{% endif %}{{ brand.url }}

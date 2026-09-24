@@ -1,0 +1,7 @@
+{% extends "_layout.html" %}
+{% block preheader %}{{ message|truncate(90) }}{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 12px;font-size:18px;line-height:1.4;color:#18181b;">{{ title }}</h1>
+<p style="margin:0;white-space:pre-line;">{{ message }}</p>
+{% if action_url is defined %}{% with url=action_url, label=(action_label if action_label is defined else "Open " ~ brand.name) %}{% include "_button.html" %}{% endwith %}{% endif %}
+{% endblock %}

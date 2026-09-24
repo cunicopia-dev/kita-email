@@ -1,0 +1,7 @@
+{% extends "_layout.html" %}
+{% block preheader %}{{ report_name }} is ready to view.{% endblock %}
+{% block content %}
+<p style="margin:0 0 12px;">Your report <strong>{{ report_name }}</strong> is ready.</p>
+{% with url=report_url, label="View report" %}{% include "_button.html" %}{% endwith %}
+{% if expires is defined %}<p style="margin:0;color:#71717a;font-size:13px;">The link works until {{ expires }}.</p>{% endif %}
+{% endblock %}

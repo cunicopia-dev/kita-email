@@ -1,0 +1,9 @@
+{% extends "_layout.txt" %}
+{% block content %}Use this link to sign in to {{ brand.name }}:
+
+{{ login_url }}
+
+The link works once and expires in {{ expires_minutes }} minutes.
+
+If you did not ask for this email, you can ignore it.{% endblock %}
+{% block footer %}You received this email because someone asked to sign in to {{ brand.name }} with this address.{% endblock %}

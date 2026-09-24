@@ -1,0 +1,20 @@
+{% extends "_layout.html" %}
+{% block preheader %}Receipt #{{ receipt_number }}: {{ total }} {{ currency }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Thanks for your payment. Here is your receipt.</p>
+<p style="margin:0 0 16px;color:#71717a;font-size:13px;">Receipt #{{ receipt_number }} &middot; {{ date }}{% if payment_method is defined %} &middot; {{ payment_method }}{% endif %}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+{% for item in items %}
+  <tr>
+    <td style="padding:8px 0;border-bottom:1px solid #e4e4e7;">{{ item.description }}</td>
+    <td align="right" style="padding:8px 0;border-bottom:1px solid #e4e4e7;white-space:nowrap;">{{ item.amount }}</td>
+  </tr>
+{% endfor %}
+  <tr>
+    <td style="padding:12px 0 0;font-weight:600;">Total</td>
+    <td align="right" style="padding:12px 0 0;font-weight:600;white-space:nowrap;">{{ total }} {{ currency }}</td>
+  </tr>
+</table>
+{% if invoice_url is defined %}{% with url=invoice_url, label="View invoice" %}{% include "_button.html" %}{% endwith %}{% endif %}
+{% endblock %}
+{% block footer %}You received this receipt because you made a payment to {{ brand.name }}.{% endblock %}

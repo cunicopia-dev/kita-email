@@ -1,0 +1,6 @@
+{% extends "_layout.txt" %}
+{% block content %}Your report "{{ report_name }}" is ready.
+
+View it here: {{ report_url }}{% if expires is defined %}
+
+The link works until {{ expires }}.{% endif %}{% endblock %}

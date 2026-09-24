@@ -1,0 +1,13 @@
+{% extends "_layout.txt" %}
+{% block content %}Thanks for your payment. Here is your receipt.
+
+Receipt #{{ receipt_number }}
+Date: {{ date }}{% if payment_method is defined %}
+Paid with: {{ payment_method }}{% endif %}
+
+{% for item in items %}{{ item.description }}: {{ item.amount }}
+{% endfor %}
+Total: {{ total }} {{ currency }}{% if invoice_url is defined %}
+
+View invoice: {{ invoice_url }}{% endif %}{% endblock %}
+{% block footer %}You received this receipt because you made a payment to {{ brand.name }}.{% endblock %}
