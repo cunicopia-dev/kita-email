@@ -105,3 +105,8 @@ def test_missing_text_body_is_an_error(tmp_path):
     (t / "body.html").write_text("<p>x</p>")
     with pytest.raises(TemplateError, match="body.txt"):
         Renderer(str(tmp_path), BRAND).render("html_only", {})
+
+
+def test_common_data_keys_are_free_to_use(renderer):
+    r = renderer.render("alert", {"title": "t", "message": "m", "email": "x@y.co", "to": "z"})
+    assert r.subject == "t"

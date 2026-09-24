@@ -25,7 +25,7 @@ import jinja2
 
 from .config import PACKAGE_TEMPLATE_DIR
 
-RESERVED_KEYS = ("brand", "email")
+RESERVED_KEYS = ("brand", "kita")
 
 
 class TemplateError(ValueError):
@@ -67,7 +67,7 @@ class Renderer:
             raise TemplateError(f"data may not use reserved keys: {clash}")
 
         ctx = {**data, "brand": self.brand,
-               "email": {"template": template, "to": to}}
+               "kita": {"template": template, "to": to}}
         try:
             subject = self._text.get_template(f"{template}/subject.txt").render(ctx)
             html = self._html.get_template(f"{template}/body.html").render(ctx)
