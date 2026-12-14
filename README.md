@@ -282,3 +282,10 @@ Not a newsletter tool, not a list manager, not an email builder. It does not
 track opens or clicks. It sends one email to one person because something
 happened, exactly once where the provider allows it, and stops sending to
 people whose mail bounces or who complain.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+If you build on kita-email, keep the NOTICE with your copy.
+
+kita-email is part of [kita](https://github.com/cunicopia-dev/kita), a kit of small parts for building micro-SaaS.

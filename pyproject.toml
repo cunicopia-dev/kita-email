@@ -7,7 +7,7 @@ name = "kita-email"
 version = "0.1.0"
 description = "Transactional email for micro-SaaS: idempotent send, SES, bounce/complaint suppression, dev never sends."
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 dependencies = ["jinja2>=3.1"]
 
 [project.optional-dependencies]
